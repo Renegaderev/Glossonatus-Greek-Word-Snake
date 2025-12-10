@@ -1,0 +1,113 @@
+'use client';
+
+import { GameBoard } from './game-board';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
+import type { Coordinates, PowerUp } from '@/lib/types';
+import { GlassWater, Leaf, Pause, Play } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+
+interface GameScreenProps {
+  score: number;
+  targetWord: string;
+  currentWord: string;
+  snake: Coordinates[];
+  food: { letter: string; position: Coordinates } | null;
+  obstacles: Coordinates[];
+  powerUps: PowerUp[];
+  activePowerUps: {
+    ouzo: number;
+    olive: number;
+  };
+  isPaused: boolean;
+  onTogglePause: () => void;
+  flash: 'success' | 'danger' | null;
+}
+
+const PowerUpIndicator = ({ icon: Icon, timeLeft, variant, name }: any) => {
+  if (timeLeft <= 0) return null;
+  return (
+    <Badge variant={variant} className="flex items-center gap-2 text-md py-1 px-3">
+      <Icon className="h-4 w-4" />
+      <span className="font-mono">{Math.ceil(timeLeft / 1000)}s</span>
+    </Badge>
+  );
+};
+
+export function GameScreen({
+  score,
+  targetWord,
+  currentWord,
+  snake,
+  food,
+  obstacles,
+  powerUps,
+  activePowerUps,
+  isPaused,
+  onTogglePause,
+  flash,
+}: GameScreenProps) {
+  const progress = (currentWord.length / targetWord.length) * 100;
+
+  return (
+    <div className="flex flex-col lg:flex-row items-center justify-center gap-8 p-4 animate-fade-in w-full">
+      <div className="relative">
+        <GameBoard
+          snake={snake}
+          food={food}
+          obstacles={obstacles}
+          powerUps={powerUps}
+          isImmune={activePowerUps.ouzo > 0}
+          flash={flash}
+        />
+        {isPaused && (
+          <div className="absolute inset-0 bg-black/70 flex flex-col items-center justify-center rounded-lg backdrop-blur-sm">
+            <Pause className="h-16 w-16 text-white" />
+            <span className="text-white text-2xl font-headline mt-2">Paused</span>
+            <Button variant="outline" size="sm" className="mt-4 bg-transparent text-white" onClick={onTogglePause}>
+              <Play className="mr-2 h-4 w-4" /> Resume
+            </Button>
+          </div>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-6 w-full max-w-sm lg:w-80">
+        <Card>
+          <CardHeader className="py-3">
+            <CardTitle className="font-headline text-accent text-xl">Score</CardTitle>
+          </CardHeader>
+          <CardContent className="py-3">
+            <p className="text-5xl font-mono font-bold text-center text-foreground">{score}</p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="py-3">
+            <CardTitle className="font-headline text-accent text-xl">Target</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3 py-3">
+            <p className="text-4xl font-headline tracking-widest text-center text-primary">{targetWord}</p>
+            <Progress value={progress} />
+            <div className="mt-1 h-10 border-2 border-dashed border-border rounded-lg flex items-center justify-center bg-background/50">
+              <p className="text-2xl font-headline tracking-widest text-center text-muted-foreground">{currentWord || '...'}</p>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="py-3">
+            <CardTitle className="font-headline text-accent text-xl">Power-ups</CardTitle>
+          </CardHeader>
+          <CardContent className="flex items-center justify-center gap-4 min-h-[44px] py-3">
+            <PowerUpIndicator icon={GlassWater} timeLeft={activePowerUps.ouzo} variant="default" name="Immunity" />
+            <PowerUpIndicator icon={Leaf} timeLeft={activePowerUps.olive} variant="secondary" name="Slowdown" />
+            {activePowerUps.ouzo <= 0 && activePowerUps.olive <= 0 && (
+              <p className="text-muted-foreground text-sm">None active</p>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
