@@ -82,6 +82,7 @@ export default function GreekWordSnakeGame() {
     
     setPowerUps([]);
     setGameState('RUNNING');
+    spawnFood(newTargetWord, '');
   }, []);
   
   const spawnWrongLetters = useCallback((nextLetter: string) => {
@@ -162,10 +163,10 @@ export default function GreekWordSnakeGame() {
   }, [targetWord, difficulty, targetWordIndex, toast, spawnFood]);
 
   useEffect(() => {
-    if (gameState === 'RUNNING' && targetWord) {
+    if (gameState === 'RUNNING' && targetWord && !food) {
       spawnFood(targetWord, currentWord);
     }
-  }, [targetWord, gameState]); // Removed currentWord.length to avoid re-spawning on every letter
+  }, [targetWord, gameState, currentWord, food, spawnFood]);
 
   const gameOver = useCallback(() => {
     setGameState('GAME_OVER');
@@ -292,7 +293,7 @@ export default function GreekWordSnakeGame() {
     const absDiffY = Math.abs(diffY);
     
     // Only prevent default if a swipe is significant enough to be a game move
-    if (absDiffX > 5 || absDiffY > 5) {
+    if (absDiffX > 15 || absDiffY > 15) {
         if (e.cancelable) e.preventDefault();
     }
 
