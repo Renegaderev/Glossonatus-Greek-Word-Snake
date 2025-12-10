@@ -274,6 +274,8 @@ export default function GreekWordSnakeGame() {
 
   const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
     if (!touchStartRef.current) return;
+    
+    e.preventDefault();
 
     const touch = e.touches[0];
     const diffX = touch.clientX - touchStartRef.current.x;
