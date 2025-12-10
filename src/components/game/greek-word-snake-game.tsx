@@ -68,7 +68,7 @@ export default function GreekWordSnakeGame() {
     const wrongLetterCount = difficulty === 'HARD' ? 3 : difficulty === 'NORMAL' ? 2 : 1;
     const newWrongLetters: { letter: string; position: Coordinates }[] = [];
     
-    setWrongLetters([]);
+    const occupiedCoords = new Set<string>();
 
     for (let i = 0; i < wrongLetterCount; i++) {
       let randomLetter;
@@ -76,7 +76,13 @@ export default function GreekWordSnakeGame() {
         randomLetter = ALL_GREEK_LETTERS[Math.floor(Math.random() * ALL_GREEK_LETTERS.length)];
       } while (randomLetter === nextLetter || newWrongLetters.some(wl => wl.letter === randomLetter));
       
-      newWrongLetters.push({ letter: randomLetter, position: getRandomCoords() });
+      let newCoords;
+      do {
+        newCoords = getRandomCoords();
+      } while (occupiedCoords.has(`${newCoords.x},${newCoords.y}`));
+      
+      occupiedCoords.add(`${newCoords.x},${newCoords.y}`);
+      newWrongLetters.push({ letter: randomLetter, position: newCoords });
     }
     setWrongLetters(newWrongLetters);
   }, [difficulty, getRandomCoords]);
@@ -90,7 +96,7 @@ export default function GreekWordSnakeGame() {
       setFood(null);
       setWrongLetters([]);
     }
-  }, [getRandomCoords, spawnWrongLetters, snake, obstacles]);
+  }, [getRandomCoords, spawnWrongLetters]);
 
   const resetGame = useCallback((selectedDifficulty: Difficulty) => {
     setDifficulty(selectedDifficulty);
@@ -122,9 +128,9 @@ export default function GreekWordSnakeGame() {
     setObstacles(newObstacles);
     
     setPowerUps([]);
-    setGameState('RUNNING');
     spawnFood(newTargetWord, '', initialSnake, newObstacles);
-  }, []);
+    setGameState('RUNNING');
+  }, [spawnFood]);
   
   const spawnPowerUp = useCallback(() => {
     if (Math.random() < 0.2 && powerUps.length < 2) {
@@ -174,12 +180,6 @@ export default function GreekWordSnakeGame() {
     }
   }, [targetWord, difficulty, targetWordIndex, toast, spawnFood, wordList]);
 
-  useEffect(() => {
-    if (gameState === 'RUNNING' && targetWord && !food && currentWord.length < targetWord.length) {
-      spawnFood(targetWord, currentWord);
-    }
-  }, [targetWord, gameState, currentWord, food, spawnFood]);
-
   const gameOver = useCallback(() => {
     setGameState('GAME_OVER');
     setFlash('danger');
@@ -213,7 +213,7 @@ export default function GreekWordSnakeGame() {
 
     // Wrong letter collision
     const wrongLetterCollision = wrongLetters.find(wl => wl.position.x === head.x && wl.position.y === head.y);
-    if (wrongLetterCollision) {
+    if (wrongLetterCollision && !isImmune) {
         return gameOver();
     }
 
@@ -332,15 +332,19 @@ export default function GreekWordSnakeGame() {
     let newDirection: Direction | null = null;
     switch (e.key) {
       case 'ArrowUp':
+      case 'w':
         newDirection = 'UP';
         break;
       case 'ArrowDown':
+      case 's':
         newDirection = 'DOWN';
         break;
       case 'ArrowLeft':
+      case 'a':
         newDirection = 'LEFT';
         break;
       case 'ArrowRight':
+      case 'd':
         newDirection = 'RIGHT';
         break;
       case 'p':
