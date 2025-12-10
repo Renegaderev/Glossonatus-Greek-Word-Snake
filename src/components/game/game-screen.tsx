@@ -3,13 +3,16 @@
 import { GameBoard } from './game-board';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import type { Coordinates, PowerUp } from '@/lib/types';
-import { GlassWater, Leaf, Pause, Play } from 'lucide-react';
+import type { Coordinates, Direction, PowerUp } from '@/lib/types';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, GlassWater, Leaf, Pause, Play } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useWindowSize } from 'react-use';
 import React from 'react';
 import { GRID_SIZE } from '@/lib/constants';
+import { cn } from '@/lib/utils';
+import { useIsMobile } from '@/hooks/use-mobile';
+
 
 interface GameScreenProps {
   score: number;
@@ -26,6 +29,7 @@ interface GameScreenProps {
   };
   isPaused: boolean;
   onTogglePause: () => void;
+  onDirectionChange: (direction: Direction) => void;
   flash: 'success' | 'danger' | null;
 }
 
@@ -37,6 +41,19 @@ const PowerUpIndicator = ({ icon: Icon, timeLeft, variant, name }: any) => {
       <span className="font-mono">{Math.ceil(timeLeft / 1000)}s</span>
     </Badge>
   );
+};
+
+const TouchControls = ({ onDirectionChange }: { onDirectionChange: (direction: Direction) => void }) => {
+    return (
+        <div className="lg:hidden fixed bottom-8 right-8 grid grid-cols-3 gap-2">
+            <div></div>
+            <Button size="icon" className="h-14 w-14 col-span-1" onMouseDown={() => onDirectionChange('UP')}><ArrowUp /></Button>
+            <div></div>
+            <Button size="icon" className="h-14 w-14 col-span-1" onMouseDown={() => onDirectionChange('LEFT')}><ArrowLeft /></Button>
+            <Button size="icon" className="h-14 w-14 col-span-1" onMouseDown={() => onDirectionChange('DOWN')}><ArrowDown /></Button>
+            <Button size="icon" className="h-14 w-14 col-span-1" onMouseDown={() => onDirectionChange('RIGHT')}><ArrowRight /></Button>
+        </div>
+    );
 };
 
 export function GameScreen({
@@ -51,15 +68,17 @@ export function GameScreen({
   activePowerUps,
   isPaused,
   onTogglePause,
+  onDirectionChange,
   flash,
 }: GameScreenProps) {
   const progress = (currentWord.length / targetWord.length) * 100;
   const { width, height } = useWindowSize();
+  const isMobile = useIsMobile();
   
   const getBoardSize = () => {
     if (typeof window === 'undefined') return 480;
     const isLandscape = width > height;
-    const availableSize = isLandscape ? height * 0.8 : width * 0.9;
+    const availableSize = isLandscape ? height * 0.7 : width * 0.9;
     const cellSize = Math.floor(availableSize / GRID_SIZE);
     return cellSize * GRID_SIZE;
   };
@@ -125,6 +144,8 @@ export function GameScreen({
             )}
           </CardContent>
         </Card>
+
+        {isMobile && <TouchControls onDirectionChange={onDirectionChange} />}
       </div>
     </div>
   );

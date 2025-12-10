@@ -252,20 +252,33 @@ export default function GreekWordSnakeGame() {
   const speed = activePowerUps.olive > 0 ? GAME_SPEEDS[difficulty] * 1.5 : GAME_SPEEDS[difficulty];
   useInterval(gameLoop, gameState === 'RUNNING' ? speed : null);
   
+  const handleDirectionChange = (newDirection: Direction) => {
+    if (
+      (newDirection === 'UP' && directionRef.current === 'DOWN') ||
+      (newDirection === 'DOWN' && directionRef.current === 'UP') ||
+      (newDirection === 'LEFT' && directionRef.current === 'RIGHT') ||
+      (newDirection === 'RIGHT' && directionRef.current === 'LEFT')
+    ) {
+      return;
+    }
+    directionRef.current = newDirection;
+    setDirection(newDirection);
+  };
+  
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
-    let newDirection = directionRef.current;
+    let newDirection: Direction | null = null;
     switch (e.key) {
       case 'ArrowUp':
-        if (directionRef.current !== 'DOWN') newDirection = 'UP';
+        newDirection = 'UP';
         break;
       case 'ArrowDown':
-        if (directionRef.current !== 'UP') newDirection = 'DOWN';
+        newDirection = 'DOWN';
         break;
       case 'ArrowLeft':
-        if (directionRef.current !== 'RIGHT') newDirection = 'LEFT';
+        newDirection = 'LEFT';
         break;
       case 'ArrowRight':
-        if (directionRef.current !== 'LEFT') newDirection = 'RIGHT';
+        newDirection = 'RIGHT';
         break;
       case 'p':
       case 'P':
@@ -275,8 +288,9 @@ export default function GreekWordSnakeGame() {
         return;
     }
     e.preventDefault();
-    directionRef.current = newDirection;
-    setDirection(newDirection);
+    if(newDirection) {
+        handleDirectionChange(newDirection);
+    }
   }, []);
   
   useEffect(() => {
@@ -316,6 +330,7 @@ export default function GreekWordSnakeGame() {
         activePowerUps={activePowerUps}
         isPaused={gameState === 'PAUSED'}
         onTogglePause={onTogglePause}
+        onDirectionChange={handleDirectionChange}
         flash={flash}
       />
       <GameOverDialog score={score} onRestart={onRestart} open={gameState === 'GAME_OVER'} />
