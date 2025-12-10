@@ -81,7 +81,7 @@ export function GameBoard({ snake, food, wrongLetters, obstacles, powerUps, isIm
       {wrongLetters.map((wrongLetter, index) => (
         <div
           key={index}
-          className="absolute flex items-center justify-center font-headline text-lg font-bold text-destructive-foreground bg-destructive rounded-full shadow-md"
+          className="absolute flex items-center justify-center font-headline text-lg font-bold text-primary-foreground bg-primary rounded-full shadow-lg"
           style={{
             width: CELL_SIZE,
             height: CELL_SIZE,
