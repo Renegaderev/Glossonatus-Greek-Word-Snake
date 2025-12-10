@@ -65,7 +65,9 @@ export function GameScreen({
   const getBoardSize = () => {
     if (typeof window === 'undefined') return 480; // Default for SSR
     if (isMobile) {
-      return Math.floor(width * 0.9 / GRID_SIZE) * GRID_SIZE;
+      const smallerDim = Math.min(width, height);
+      // Use 90% of the smaller dimension for the game area, then calculate the board size
+      return Math.floor(smallerDim * 0.9 / GRID_SIZE) * GRID_SIZE;
     }
     const availableHeight = height * 0.7;
     return Math.min(600, Math.floor(availableHeight / GRID_SIZE) * GRID_SIZE);
@@ -73,13 +75,50 @@ export function GameScreen({
   
   const boardSize = getBoardSize();
 
+  const infoCards = (
+    <div className="flex flex-col gap-4 w-full lg:w-80 flex-shrink-0">
+      <Card>
+        <CardHeader className="py-2">
+          <CardTitle className="font-headline text-accent text-lg">Score</CardTitle>
+        </CardHeader>
+        <CardContent className="py-2">
+          <p className="text-4xl font-mono font-bold text-center text-foreground">{score}</p>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader className="py-2">
+          <CardTitle className="font-headline text-accent text-lg">Target</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-2 py-2">
+          <p className="text-3xl font-headline tracking-widest text-center text-primary">{targetWord}</p>
+          <Progress value={progress} />
+          <div className="mt-1 h-8 border-2 border-dashed border-border rounded-lg flex items-center justify-center bg-background/50">
+            <p className="text-xl font-headline tracking-widest text-center text-muted-foreground">{currentWord || '...'}</p>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader className="py-2">
+          <CardTitle className="font-headline text-accent text-lg">Power-ups</CardTitle>
+        </CardHeader>
+        <CardContent className="flex items-center justify-center gap-2 min-h-[38px] py-2">
+          <PowerUpIndicator icon={GlassWater} timeLeft={activePowerUps.ouzo} variant="default" name="Immunity" />
+          <PowerUpIndicator icon={Leaf} timeLeft={activePowerUps.olive} variant="secondary" name="Slowdown" />
+          {activePowerUps.ouzo <= 0 && activePowerUps.olive <= 0 && (
+            <p className="text-muted-foreground text-sm">None active</p>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+
   return (
     <div 
       className="flex flex-col items-center justify-center gap-4 p-4 animate-fade-in w-full"
-      onTouchStart={onTouchStart}
-      onTouchMove={onTouchMove}
     >
-      <div className="flex flex-col lg:flex-row items-center lg:items-start justify-center gap-4 w-full max-w-5xl">
+      <div className="flex flex-col md:flex-row items-center md:items-start justify-center gap-4 w-full max-w-5xl">
         {/* Game Board Side */}
         <div className="relative">
           <GameBoard
@@ -91,9 +130,11 @@ export function GameScreen({
             isImmune={activePowerUps.ouzo > 0}
             flash={flash}
             boardSize={boardSize}
+            onTouchStart={onTouchStart}
+            onTouchMove={onTouchMove}
           />
           {isPaused && (
-            <div className="absolute inset-0 bg-black/70 flex flex-col items-center justify-center rounded-lg backdrop-blur-sm">
+            <div className="absolute inset-0 bg-black/70 flex flex-col items-center justify-center rounded-lg backdrop-blur-sm z-30">
               <Pause className="h-16 w-16 text-white" />
               <span className="text-white text-2xl font-headline mt-2">Paused</span>
               <Button variant="outline" size="sm" className="mt-4 bg-transparent text-white" onClick={onTogglePause}>
@@ -104,42 +145,12 @@ export function GameScreen({
         </div>
 
         {/* Info Cards Side */}
-        <div className="flex flex-col gap-4 w-full lg:w-80 flex-shrink-0">
-          <Card>
-            <CardHeader className="py-2">
-              <CardTitle className="font-headline text-accent text-lg">Score</CardTitle>
-            </CardHeader>
-            <CardContent className="py-2">
-              <p className="text-4xl font-mono font-bold text-center text-foreground">{score}</p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="py-2">
-              <CardTitle className="font-headline text-accent text-lg">Target</CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-2 py-2">
-              <p className="text-3xl font-headline tracking-widest text-center text-primary">{targetWord}</p>
-              <Progress value={progress} />
-              <div className="mt-1 h-8 border-2 border-dashed border-border rounded-lg flex items-center justify-center bg-background/50">
-                <p className="text-xl font-headline tracking-widest text-center text-muted-foreground">{currentWord || '...'}</p>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="py-2">
-              <CardTitle className="font-headline text-accent text-lg">Power-ups</CardTitle>
-            </CardHeader>
-            <CardContent className="flex items-center justify-center gap-2 min-h-[38px] py-2">
-              <PowerUpIndicator icon={GlassWater} timeLeft={activePowerUps.ouzo} variant="default" name="Immunity" />
-              <PowerUpIndicator icon={Leaf} timeLeft={activePowerUps.olive} variant="secondary" name="Slowdown" />
-              {activePowerUps.ouzo <= 0 && activePowerUps.olive <= 0 && (
-                <p className="text-muted-foreground text-sm">None active</p>
-              )}
-            </CardContent>
-          </Card>
-        </div>
+        {isMobile ? (
+          <div className="flex flex-row gap-4 w-full justify-center">
+            {infoCards}
+          </div>
+        ) : infoCards
+        }
       </div>
     </div>
   );

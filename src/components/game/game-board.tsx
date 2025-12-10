@@ -15,6 +15,8 @@ interface GameBoardProps {
   isImmune: boolean;
   flash: 'success' | 'danger' | null;
   boardSize: number;
+  onTouchStart: (e: React.TouchEvent<HTMLDivElement>) => void;
+  onTouchMove: (e: React.TouchEvent<HTMLDivElement>) => void;
 }
 
 const PowerUpIcon = ({ type }: { type: PowerUp['type'] }) => {
@@ -25,13 +27,15 @@ const PowerUpIcon = ({ type }: { type: PowerUp['type'] }) => {
   return null;
 };
 
-export function GameBoard({ snake, food, wrongLetters, obstacles, powerUps, isImmune, flash, boardSize }: GameBoardProps) {
+export function GameBoard({ snake, food, wrongLetters, obstacles, powerUps, isImmune, flash, boardSize, onTouchStart, onTouchMove }: GameBoardProps) {
   const cellSize = boardSize / GRID_SIZE;
 
   return (
     <div
       className="relative bg-background border-2 border-primary/20 rounded-lg shadow-inner overflow-hidden"
       style={{ width: boardSize, height: boardSize }}
+      onTouchStart={onTouchStart}
+      onTouchMove={onTouchMove}
     >
       {/* Flash Effect */}
       {flash && (
