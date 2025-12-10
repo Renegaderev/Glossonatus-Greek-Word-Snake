@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
 import { GRID_SIZE } from '@/lib/constants';
 import type { Coordinates, PowerUp } from '@/lib/types';
@@ -29,9 +29,27 @@ const PowerUpIcon = ({ type }: { type: PowerUp['type'] }) => {
 
 export function GameBoard({ snake, food, wrongLetters, obstacles, powerUps, isImmune, flash, boardSize, onTouchStart, onTouchMove }: GameBoardProps) {
   const cellSize = boardSize / GRID_SIZE;
+  const boardRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const boardElement = boardRef.current;
+    if (!boardElement) return;
+
+    const handleTouchMove = (e: TouchEvent) => {
+      e.preventDefault();
+    };
+    
+    // Add event listener with passive: false to allow preventDefault
+    boardElement.addEventListener('touchmove', handleTouchMove, { passive: false });
+
+    return () => {
+      boardElement.removeEventListener('touchmove', handleTouchMove);
+    };
+  }, []);
 
   return (
     <div
+      ref={boardRef}
       className="relative bg-background border-2 border-primary/20 rounded-lg shadow-inner overflow-hidden"
       style={{ width: boardSize, height: boardSize }}
       onTouchStart={onTouchStart}
