@@ -14,4 +14,4 @@ export type PowerUp = {
   position: Coordinates;
 };
 
-export type GameState = 'PRE_GAME' | 'RUNNING' | 'PAUSED' | 'GAME_OVER';
+export type GameState = 'PRE_GAME' | 'RUNNING' | 'PAUSED' | 'GAME_OVER' | 'ALL_WORDS_COMPLETED';

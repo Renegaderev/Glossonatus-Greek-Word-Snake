@@ -10,6 +10,7 @@ import { GREEK_LETTER_FREQUENCIES, GREEK_WORDS, ALL_GREEK_LETTERS } from '@/lib/
 import { GAME_SPEEDS, GRID_SIZE, INITIAL_DIRECTION, INITIAL_SNAKE_POSITION } from '@/lib/constants';
 import type { Coordinates, Difficulty, Direction, GameState, PowerUp, PowerUpType } from '@/lib/types';
 import { adjustScore } from '@/ai/flows/dynamic-score-adjustment';
+import { CongratulationsDialog } from './congratulations-dialog';
 
 const POWERUP_DURATION = 5000; // 5 seconds in ms
 
@@ -148,9 +149,14 @@ export default function GreekWordSnakeGame() {
     }
 
     setCurrentWord('');
-    const nextWordIndex = (targetWordIndex + 1) % GREEK_WORDS[difficulty].length;
-    setTargetWordIndex(nextWordIndex);
-    setTargetWord(GREEK_WORDS[difficulty][nextWordIndex]);
+    const nextWordIndex = targetWordIndex + 1;
+
+    if (nextWordIndex >= GREEK_WORDS[difficulty].length) {
+      setGameState('ALL_WORDS_COMPLETED');
+    } else {
+      setTargetWordIndex(nextWordIndex);
+      setTargetWord(GREEK_WORDS[difficulty][nextWordIndex]);
+    }
   }, [targetWord, difficulty, targetWordIndex, toast]);
 
   useEffect(() => {
@@ -283,7 +289,7 @@ export default function GreekWordSnakeGame() {
     
     // Only prevent default if a swipe is significant enough to be a game move
     if (absDiffX > 5 || absDiffY > 5) {
-        e.preventDefault();
+        if (e.cancelable) e.preventDefault();
     }
 
     let newDirection: Direction | null = null;
@@ -373,6 +379,7 @@ export default function GreekWordSnakeGame() {
         flash={flash}
       />
       <GameOverDialog score={score} onRestart={onRestart} open={gameState === 'GAME_OVER'} />
+      <CongratulationsDialog score={score} onRestart={onRestart} open={gameState === 'ALL_WORDS_COMPLETED'} />
     </>
   );
 }
