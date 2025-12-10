@@ -45,13 +45,13 @@ const PowerUpIndicator = ({ icon: Icon, timeLeft, variant, name }: any) => {
 
 const TouchControls = ({ onDirectionChange }: { onDirectionChange: (direction: Direction) => void }) => {
     return (
-        <div className="lg:hidden fixed bottom-8 right-8 grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-3 gap-4 w-[200px] mx-auto pt-6 lg:hidden">
             <div></div>
-            <Button size="icon" className="h-14 w-14 col-span-1" onMouseDown={() => onDirectionChange('UP')}><ArrowUp /></Button>
+            <Button size="icon" className="h-16 w-16 col-span-1" onMouseDown={() => onDirectionChange('UP')}><ArrowUp /></Button>
             <div></div>
-            <Button size="icon" className="h-14 w-14 col-span-1" onMouseDown={() => onDirectionChange('LEFT')}><ArrowLeft /></Button>
-            <Button size="icon" className="h-14 w-14 col-span-1" onMouseDown={() => onDirectionChange('DOWN')}><ArrowDown /></Button>
-            <Button size="icon" className="h-14 w-14 col-span-1" onMouseDown={() => onDirectionChange('RIGHT')}><ArrowRight /></Button>
+            <Button size="icon" className="h-16 w-16 col-span-1" onMouseDown={() => onDirectionChange('LEFT')}><ArrowLeft /></Button>
+            <Button size="icon" className="h-16 w-16 col-span-1" onMouseDown={() => onDirectionChange('DOWN')}><ArrowDown /></Button>
+            <Button size="icon" className="h-16 w-16 col-span-1" onMouseDown={() => onDirectionChange('RIGHT')}><ArrowRight /></Button>
         </div>
     );
 };
