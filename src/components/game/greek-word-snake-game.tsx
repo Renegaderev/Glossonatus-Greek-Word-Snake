@@ -102,16 +102,16 @@ export default function GreekWordSnakeGame() {
     setWrongLetters(newWrongLetters);
   }, [difficulty, getRandomCoords]);
 
-  const spawnFood = useCallback(() => {
-    if (currentWord.length < targetWord.length) {
-      const nextLetter = targetWord[currentWord.length];
+  const spawnFood = useCallback((word: string, cWord: string) => {
+    if (cWord.length < word.length) {
+      const nextLetter = word[cWord.length];
       setFood({ letter: nextLetter, position: getRandomCoords() });
       spawnWrongLetters(nextLetter);
     } else {
       setFood(null);
       setWrongLetters([]);
     }
-  }, [currentWord, targetWord, getRandomCoords, spawnWrongLetters]);
+  }, [getRandomCoords, spawnWrongLetters]);
 
   const spawnPowerUp = useCallback(() => {
     if (Math.random() < 0.2 && powerUps.length < 2) {
@@ -148,22 +148,24 @@ export default function GreekWordSnakeGame() {
         toast({ title: `Word "${word}" completed!`, description: `+${word.length * 10} points` });
     }
 
-    setCurrentWord('');
     const nextWordIndex = targetWordIndex + 1;
 
     if (nextWordIndex >= GREEK_WORDS[difficulty].length) {
       setGameState('ALL_WORDS_COMPLETED');
     } else {
+      const newTargetWord = GREEK_WORDS[difficulty][nextWordIndex];
       setTargetWordIndex(nextWordIndex);
-      setTargetWord(GREEK_WORDS[difficulty][nextWordIndex]);
+      setTargetWord(newTargetWord);
+      setCurrentWord('');
+      spawnFood(newTargetWord, '');
     }
-  }, [targetWord, difficulty, targetWordIndex, toast]);
+  }, [targetWord, difficulty, targetWordIndex, toast, spawnFood]);
 
   useEffect(() => {
     if (gameState === 'RUNNING' && targetWord) {
-      spawnFood();
+      spawnFood(targetWord, currentWord);
     }
-  }, [targetWord, gameState, currentWord.length]); // depends on spawnFood, but spawnFood is stable
+  }, [targetWord, gameState]); // Removed currentWord.length to avoid re-spawning on every letter
 
   const gameOver = useCallback(() => {
     setGameState('GAME_OVER');
@@ -205,25 +207,25 @@ export default function GreekWordSnakeGame() {
     let ateFood = false;
     if (food && head.x === food.position.x && head.y === food.position.y) {
       ateFood = true;
-      setCurrentWord(prev => prev + food.letter);
+      const newCurrentWord = currentWord + food.letter;
+      setCurrentWord(newCurrentWord);
       setScore(prev => prev + 10);
       setFlash('success');
       setTimeout(() => setFlash(null), 200);
+
+       if (newCurrentWord.length === targetWord.length) {
+        handleWordCompletion();
+      } else {
+        spawnFood(targetWord, newCurrentWord);
+      }
+      spawnPowerUp();
+
     } else {
       newSnake.pop();
     }
     
     newSnake.unshift(head);
     setSnake(newSnake);
-
-    if (ateFood) {
-      if (currentWord.length + 1 === targetWord.length) {
-        handleWordCompletion();
-      } else {
-        spawnFood();
-      }
-      spawnPowerUp();
-    }
 
     // Power-up collision
     const powerUpIndex = powerUps.findIndex(p => p.position.x === head.x && p.position.y === head.y);
@@ -240,9 +242,11 @@ export default function GreekWordSnakeGame() {
                 break;
             case 'scroll':
                 const nextWordIndex = (targetWordIndex + 1) % GREEK_WORDS[difficulty].length;
+                const newTargetWord = GREEK_WORDS[difficulty][nextWordIndex];
                 setTargetWordIndex(nextWordIndex);
-                setTargetWord(GREEK_WORDS[difficulty][nextWordIndex]);
+                setTargetWord(newTargetWord);
                 setCurrentWord('');
+                spawnFood(newTargetWord, '');
                 toast({ title: 'Alphabet Scroll!', description: 'New word target!' });
                 break;
         }
