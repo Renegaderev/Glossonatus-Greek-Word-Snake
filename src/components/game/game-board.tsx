@@ -36,10 +36,12 @@ export function GameBoard({ snake, food, wrongLetters, obstacles, powerUps, isIm
     if (!boardElement) return;
 
     const handleTouchMove = (e: TouchEvent) => {
-      e.preventDefault();
+      // Only prevent default if a swipe is in progress inside the board
+      if (e.cancelable) {
+        e.preventDefault();
+      }
     };
     
-    // Add event listener with passive: false to allow preventDefault
     boardElement.addEventListener('touchmove', handleTouchMove, { passive: false });
 
     return () => {
@@ -122,17 +124,16 @@ export function GameBoard({ snake, food, wrongLetters, obstacles, powerUps, isIm
       {obstacles.map((obstacle, index) => (
         <div
           key={index}
-          className="absolute flex items-center justify-center text-destructive"
+          className="absolute flex items-center justify-center"
           style={{
             width: cellSize,
             height: cellSize,
+            fontSize: `${cellSize * 0.8}px`,
             left: obstacle.x * cellSize,
             top: obstacle.y * cellSize,
           }}
         >
-          <svg className="w-full h-full" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
-          </svg>
+          🧱
         </div>
       ))}
 
