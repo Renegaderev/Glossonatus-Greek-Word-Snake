@@ -14,6 +14,15 @@ import { CongratulationsDialog } from './congratulations-dialog';
 
 const POWERUP_DURATION = 5000; // 5 seconds in ms
 
+const shuffleArray = <T,>(array: T[]): T[] => {
+  const newArray = [...array];
+  for (let i = newArray.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+  }
+  return newArray;
+};
+
 export default function GreekWordSnakeGame() {
   const [gameState, setGameState] = useState<GameState>('PRE_GAME');
   const [difficulty, setDifficulty] = useState<Difficulty>('NORMAL');
@@ -22,6 +31,7 @@ export default function GreekWordSnakeGame() {
   const directionRef = useRef(direction); // Ref to get latest direction in game loop
   const [food, setFood] = useState<{ letter: string; position: Coordinates } | null>(null);
   const [wrongLetters, setWrongLetters] = useState<{ letter: string; position: Coordinates }[]>([]);
+  const [wordList, setWordList] = useState<string[]>([]);
   const [targetWord, setTargetWord] = useState('');
   const [targetWordIndex, setTargetWordIndex] = useState(0);
   const [currentWord, setCurrentWord] = useState('');
@@ -64,7 +74,10 @@ export default function GreekWordSnakeGame() {
     setActivePowerUps({ ouzo: 0, olive: 0 });
     setWrongLetters([]);
     
-    const newTargetWord = GREEK_WORDS[selectedDifficulty][0];
+    const shuffledWords = shuffleArray(GREEK_WORDS[selectedDifficulty]);
+    setWordList(shuffledWords);
+
+    const newTargetWord = shuffledWords[0];
     setTargetWord(newTargetWord);
     setTargetWordIndex(0);
 
@@ -151,16 +164,16 @@ export default function GreekWordSnakeGame() {
 
     const nextWordIndex = targetWordIndex + 1;
 
-    if (nextWordIndex >= GREEK_WORDS[difficulty].length) {
+    if (nextWordIndex >= wordList.length) {
       setGameState('ALL_WORDS_COMPLETED');
     } else {
-      const newTargetWord = GREEK_WORDS[difficulty][nextWordIndex];
+      const newTargetWord = wordList[nextWordIndex];
       setTargetWordIndex(nextWordIndex);
       setTargetWord(newTargetWord);
       setCurrentWord('');
       spawnFood(newTargetWord, '');
     }
-  }, [targetWord, difficulty, targetWordIndex, toast, spawnFood]);
+  }, [targetWord, difficulty, targetWordIndex, toast, spawnFood, wordList]);
 
   useEffect(() => {
     if (gameState === 'RUNNING' && targetWord && !food) {
@@ -195,7 +208,8 @@ export default function GreekWordSnakeGame() {
     const isImmune = activePowerUps.ouzo > 0;
     
     // Wrong letter collision
-    if (wrongLetters.some(wl => wl.position.x === head.x && wl.position.y === head.y)) {
+    const wrongLetterCollision = wrongLetters.find(wl => wl.position.x === head.x && wl.position.y === head.y);
+    if (wrongLetterCollision) {
         return gameOver();
     }
 
@@ -242,8 +256,8 @@ export default function GreekWordSnakeGame() {
                 toast({ title: 'Olive Oil!', description: 'Slowed down for 5 seconds!' });
                 break;
             case 'scroll':
-                const nextWordIndex = (targetWordIndex + 1) % GREEK_WORDS[difficulty].length;
-                const newTargetWord = GREEK_WORDS[difficulty][nextWordIndex];
+                const nextWordIndex = (targetWordIndex + 1) % wordList.length;
+                const newTargetWord = wordList[nextWordIndex];
                 setTargetWordIndex(nextWordIndex);
                 setTargetWord(newTargetWord);
                 setCurrentWord('');
@@ -260,7 +274,7 @@ export default function GreekWordSnakeGame() {
         olive: Math.max(0, prev.olive - speed)
     }));
 
-  }, [gameState, snake, food, obstacles, powerUps, activePowerUps.ouzo, activePowerUps.olive, currentWord, targetWord, difficulty, targetWordIndex, gameOver, spawnFood, spawnPowerUp, handleWordCompletion, wrongLetters]);
+  }, [gameState, snake, food, obstacles, powerUps, activePowerUps.ouzo, activePowerUps.olive, currentWord, targetWord, difficulty, targetWordIndex, gameOver, spawnFood, spawnPowerUp, handleWordCompletion, wrongLetters, wordList]);
 
   const speed = activePowerUps.olive > 0 ? GAME_SPEEDS[difficulty] * 1.5 : GAME_SPEEDS[difficulty];
   useInterval(gameLoop, gameState === 'RUNNING' ? speed : null);
