@@ -7,6 +7,9 @@ import type { Coordinates, PowerUp } from '@/lib/types';
 import { GlassWater, Leaf, Pause, Play } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { useWindowSize } from 'react-use';
+import React from 'react';
+import { GRID_SIZE } from '@/lib/constants';
 
 interface GameScreenProps {
   score: number;
@@ -51,6 +54,17 @@ export function GameScreen({
   flash,
 }: GameScreenProps) {
   const progress = (currentWord.length / targetWord.length) * 100;
+  const { width, height } = useWindowSize();
+  
+  const getBoardSize = () => {
+    if (typeof window === 'undefined') return 480;
+    const isLandscape = width > height;
+    const availableSize = isLandscape ? height * 0.8 : width * 0.9;
+    const cellSize = Math.floor(availableSize / GRID_SIZE);
+    return cellSize * GRID_SIZE;
+  };
+  
+  const boardSize = getBoardSize();
 
   return (
     <div className="flex flex-col lg:flex-row items-center justify-center gap-8 p-4 animate-fade-in w-full">
@@ -63,6 +77,7 @@ export function GameScreen({
           powerUps={powerUps}
           isImmune={activePowerUps.ouzo > 0}
           flash={flash}
+          boardSize={boardSize}
         />
         {isPaused && (
           <div className="absolute inset-0 bg-black/70 flex flex-col items-center justify-center rounded-lg backdrop-blur-sm">

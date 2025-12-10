@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { cn } from '@/lib/utils';
-import { CELL_SIZE, GRID_SIZE } from '@/lib/constants';
+import { GRID_SIZE } from '@/lib/constants';
 import type { Coordinates, PowerUp } from '@/lib/types';
 import { GlassWater, Leaf, ScrollText } from 'lucide-react';
 
@@ -14,6 +14,7 @@ interface GameBoardProps {
   powerUps: PowerUp[];
   isImmune: boolean;
   flash: 'success' | 'danger' | null;
+  boardSize: number;
 }
 
 const PowerUpIcon = ({ type }: { type: PowerUp['type'] }) => {
@@ -24,8 +25,8 @@ const PowerUpIcon = ({ type }: { type: PowerUp['type'] }) => {
   return null;
 };
 
-export function GameBoard({ snake, food, wrongLetters, obstacles, powerUps, isImmune, flash }: GameBoardProps) {
-  const boardSize = GRID_SIZE * CELL_SIZE;
+export function GameBoard({ snake, food, wrongLetters, obstacles, powerUps, isImmune, flash, boardSize }: GameBoardProps) {
+  const cellSize = boardSize / GRID_SIZE;
 
   return (
     <div
@@ -53,11 +54,11 @@ export function GameBoard({ snake, food, wrongLetters, obstacles, powerUps, isIm
             index === 0 ? 'z-10' : 'opacity-90'
           )}
           style={{
-            width: CELL_SIZE - 2,
-            height: CELL_SIZE - 2,
+            width: cellSize - 2,
+            height: cellSize - 2,
             margin: 1,
-            left: segment.x * CELL_SIZE,
-            top: segment.y * CELL_SIZE,
+            left: segment.x * cellSize,
+            top: segment.y * cellSize,
           }}
         />
       ))}
@@ -65,12 +66,13 @@ export function GameBoard({ snake, food, wrongLetters, obstacles, powerUps, isIm
       {/* Food */}
       {food && (
         <div
-          className="absolute flex items-center justify-center font-headline text-lg font-bold text-primary-foreground bg-primary rounded-full shadow-lg"
+          className="absolute flex items-center justify-center font-headline font-bold text-primary-foreground bg-primary rounded-full shadow-lg"
           style={{
-            width: CELL_SIZE,
-            height: CELL_SIZE,
-            left: food.position.x * CELL_SIZE,
-            top: food.position.y * CELL_SIZE,
+            width: cellSize,
+            height: cellSize,
+            fontSize: `${cellSize * 0.75}px`,
+            left: food.position.x * cellSize,
+            top: food.position.y * cellSize,
           }}
         >
           {food.letter}
@@ -81,12 +83,13 @@ export function GameBoard({ snake, food, wrongLetters, obstacles, powerUps, isIm
       {wrongLetters.map((wrongLetter, index) => (
         <div
           key={index}
-          className="absolute flex items-center justify-center font-headline text-lg font-bold text-primary-foreground bg-primary rounded-full shadow-lg"
+          className="absolute flex items-center justify-center font-headline font-bold text-primary-foreground bg-primary rounded-full shadow-lg"
           style={{
-            width: CELL_SIZE,
-            height: CELL_SIZE,
-            left: wrongLetter.position.x * CELL_SIZE,
-            top: wrongLetter.position.y * CELL_SIZE,
+            width: cellSize,
+            height: cellSize,
+            fontSize: `${cellSize * 0.75}px`,
+            left: wrongLetter.position.x * cellSize,
+            top: wrongLetter.position.y * cellSize,
           }}
         >
           {wrongLetter.letter}
@@ -99,10 +102,10 @@ export function GameBoard({ snake, food, wrongLetters, obstacles, powerUps, isIm
           key={index}
           className="absolute flex items-center justify-center text-destructive"
           style={{
-            width: CELL_SIZE,
-            height: CELL_SIZE,
-            left: obstacle.x * CELL_SIZE,
-            top: obstacle.y * CELL_SIZE,
+            width: cellSize,
+            height: cellSize,
+            left: obstacle.x * cellSize,
+            top: obstacle.y * cellSize,
           }}
         >
           <svg className="w-full h-full" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -117,10 +120,10 @@ export function GameBoard({ snake, food, wrongLetters, obstacles, powerUps, isIm
           key={index}
           className="absolute flex items-center justify-center bg-primary rounded-full animate-pulse shadow-lg"
           style={{
-            width: CELL_SIZE,
-            height: CELL_SIZE,
-            left: powerUp.position.x * CELL_SIZE,
-            top: powerUp.position.y * CELL_SIZE,
+            width: cellSize,
+            height: cellSize,
+            left: powerUp.position.x * cellSize,
+            top: powerUp.position.y * cellSize,
           }}
         >
           <PowerUpIcon type={powerUp.type} />
