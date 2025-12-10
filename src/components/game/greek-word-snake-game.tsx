@@ -274,8 +274,6 @@ export default function GreekWordSnakeGame() {
 
   const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
     if (!touchStartRef.current) return;
-    
-    e.preventDefault();
 
     const touch = e.touches[0];
     const diffX = touch.clientX - touchStartRef.current.x;
@@ -283,6 +281,11 @@ export default function GreekWordSnakeGame() {
     const absDiffX = Math.abs(diffX);
     const absDiffY = Math.abs(diffY);
     
+    // Only prevent default if a swipe is significant enough to be a game move
+    if (absDiffX > 5 || absDiffY > 5) {
+        e.preventDefault();
+    }
+
     let newDirection: Direction | null = null;
     if (absDiffX > 15 || absDiffY > 15) { // Threshold to prevent accidental swipes
         if (absDiffX > absDiffY) {
