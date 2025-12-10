@@ -3,7 +3,7 @@
 import { GameBoard } from './game-board';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import type { Coordinates, Direction, PowerUp } from '@/lib/types';
+import type { Coordinates, PowerUp } from '@/lib/types';
 import { GlassWater, Leaf, Pause, Play } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -64,46 +64,47 @@ export function GameScreen({
   
   const getBoardSize = () => {
     if (typeof window === 'undefined') return 480; // Default for SSR
+    const smallerDim = Math.min(width, height);
     if (isMobile) {
-      const smallerDim = Math.min(width, height);
-      // Use 90% of the smaller dimension for the game area, then calculate the board size
-      return Math.floor(smallerDim * 0.9 / GRID_SIZE) * GRID_SIZE;
+      // Allocate space for info cards and controls
+      const availableHeight = smallerDim * 0.9;
+      return Math.floor(availableHeight / GRID_SIZE) * GRID_SIZE;
     }
-    const availableHeight = height * 0.7;
+    const availableHeight = height * 0.8; // A bit more space for desktop
     return Math.min(600, Math.floor(availableHeight / GRID_SIZE) * GRID_SIZE);
   };
   
   const boardSize = getBoardSize();
 
   const infoCards = (
-    <div className="flex flex-col gap-4 w-full lg:w-80 flex-shrink-0">
+    <div className="flex flex-col gap-4 w-full">
       <Card>
-        <CardHeader className="py-2">
-          <CardTitle className="font-headline text-accent text-lg">Score</CardTitle>
+        <CardHeader className="p-2">
+          <CardTitle className="font-headline text-accent text-md">Score</CardTitle>
         </CardHeader>
-        <CardContent className="py-2">
-          <p className="text-4xl font-mono font-bold text-center text-foreground">{score}</p>
+        <CardContent className="p-2">
+          <p className="text-2xl font-mono font-bold text-center text-foreground">{score}</p>
         </CardContent>
       </Card>
 
       <Card>
-        <CardHeader className="py-2">
-          <CardTitle className="font-headline text-accent text-lg">Target</CardTitle>
+        <CardHeader className="p-2">
+          <CardTitle className="font-headline text-accent text-md">Target</CardTitle>
         </CardHeader>
-        <CardContent className="flex flex-col gap-2 py-2">
-          <p className="text-3xl font-headline tracking-widest text-center text-primary">{targetWord}</p>
+        <CardContent className="flex flex-col gap-2 p-2">
+          <p className="text-xl font-headline tracking-widest text-center text-primary">{targetWord}</p>
           <Progress value={progress} />
-          <div className="mt-1 h-8 border-2 border-dashed border-border rounded-lg flex items-center justify-center bg-background/50">
-            <p className="text-xl font-headline tracking-widest text-center text-muted-foreground">{currentWord || '...'}</p>
+          <div className="mt-1 h-7 border-2 border-dashed border-border rounded-lg flex items-center justify-center bg-background/50">
+            <p className="text-lg font-headline tracking-widest text-center text-muted-foreground">{currentWord || '...'}</p>
           </div>
         </CardContent>
       </Card>
 
       <Card>
-        <CardHeader className="py-2">
-          <CardTitle className="font-headline text-accent text-lg">Power-ups</CardTitle>
+        <CardHeader className="p-2">
+          <CardTitle className="font-headline text-accent text-md">Power-ups</CardTitle>
         </CardHeader>
-        <CardContent className="flex items-center justify-center gap-2 min-h-[38px] py-2">
+        <CardContent className="flex items-center justify-center gap-2 min-h-[38px] p-2">
           <PowerUpIndicator icon={GlassWater} timeLeft={activePowerUps.ouzo} variant="default" name="Immunity" />
           <PowerUpIndicator icon={Leaf} timeLeft={activePowerUps.olive} variant="secondary" name="Slowdown" />
           {activePowerUps.ouzo <= 0 && activePowerUps.olive <= 0 && (
@@ -115,42 +116,48 @@ export function GameScreen({
   );
 
   return (
-    <div 
-      className="flex flex-col items-center justify-center gap-4 p-4 animate-fade-in w-full"
-    >
-      <div className="flex flex-col md:flex-row items-center md:items-start justify-center gap-4 w-full max-w-5xl">
-        {/* Game Board Side */}
-        <div className="relative">
-          <GameBoard
-            snake={snake}
-            food={food}
-            wrongLetters={wrongLetters}
-            obstacles={obstacles}
-            powerUps={powerUps}
-            isImmune={activePowerUps.ouzo > 0}
-            flash={flash}
-            boardSize={boardSize}
-            onTouchStart={onTouchStart}
-            onTouchMove={onTouchMove}
-          />
-          {isPaused && (
-            <div className="absolute inset-0 bg-black/70 flex flex-col items-center justify-center rounded-lg backdrop-blur-sm z-30">
-              <Pause className="h-16 w-16 text-white" />
-              <span className="text-white text-2xl font-headline mt-2">Paused</span>
-              <Button variant="outline" size="sm" className="mt-4 bg-transparent text-white" onClick={onTogglePause}>
-                <Play className="mr-2 h-4 w-4" /> Resume
-              </Button>
+    <div className="flex flex-col items-center justify-center gap-4 p-4 animate-fade-in w-full">
+       <div className="flex flex-col md:flex-row items-center md:items-start justify-center gap-4 w-full max-w-5xl">
+        {isMobile && (
+          <div className="w-full flex justify-between items-center px-4">
+             <div className="w-3/4">
+              <p className="font-headline text-2xl text-primary">Greek Word Snake</p>
             </div>
-          )}
-        </div>
-
-        {/* Info Cards Side */}
-        {isMobile ? (
-          <div className="flex flex-row gap-4 w-full justify-center">
-            {infoCards}
+            <Button onClick={onTogglePause} size="icon" variant="outline">
+              {isPaused ? <Play /> : <Pause />}
+            </Button>
           </div>
-        ) : infoCards
-        }
+        )}
+        
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_20rem] gap-4 w-full">
+            <div className="relative flex justify-center">
+                <GameBoard
+                    snake={snake}
+                    food={food}
+                    wrongLetters={wrongLetters}
+                    obstacles={obstacles}
+                    powerUps={powerUps}
+                    isImmune={activePowerUps.ouzo > 0}
+                    flash={flash}
+                    boardSize={boardSize}
+                    onTouchStart={onTouchStart}
+                    onTouchMove={onTouchMove}
+                />
+                {isPaused && (
+                    <div className="absolute inset-0 bg-black/70 flex flex-col items-center justify-center rounded-lg backdrop-blur-sm z-30">
+                    <Pause className="h-16 w-16 text-white" />
+                    <span className="text-white text-2xl font-headline mt-2">Paused</span>
+                    <Button variant="outline" size="sm" className="mt-4 bg-transparent text-white" onClick={onTogglePause}>
+                        <Play className="mr-2 h-4 w-4" /> Resume
+                    </Button>
+                    </div>
+                )}
+            </div>
+
+            <div className="flex flex-col gap-4">
+              {infoCards}
+            </div>
+        </div>
       </div>
     </div>
   );
