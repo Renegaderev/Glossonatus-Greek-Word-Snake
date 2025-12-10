@@ -45,7 +45,7 @@ const PowerUpIndicator = ({ icon: Icon, timeLeft, variant, name }: any) => {
 
 const TouchControls = ({ onDirectionChange }: { onDirectionChange: (direction: Direction) => void }) => {
     return (
-        <div className="grid grid-cols-3 grid-rows-3 gap-2 w-48 h-48 mx-auto lg:hidden">
+        <div className="grid grid-cols-3 grid-rows-3 gap-2 w-48 h-48 mx-auto">
             <div className="col-start-2 row-start-1 flex justify-center items-center">
                 <Button size="icon" className="w-14 h-14" onMouseDown={() => onDirectionChange('UP')}><ArrowUp /></Button>
             </div>
@@ -82,77 +82,89 @@ export function GameScreen({
   const isMobile = useIsMobile();
   
   const getBoardSize = () => {
-    if (typeof window === 'undefined') return 480;
-    const isLandscape = width > height;
-    const availableSize = isLandscape ? height * 0.7 : width * 0.9;
-    const cellSize = Math.floor(availableSize / GRID_SIZE);
-    return cellSize * GRID_SIZE;
+    if (typeof window === 'undefined') return 480; // Default for SSR
+    if (isMobile) {
+      // Use about 60% of width for the board on mobile
+      return Math.floor((width * 0.55) / GRID_SIZE) * GRID_SIZE;
+    }
+    // For larger screens, base it on height
+    const availableHeight = height * 0.7;
+    return Math.min(600, Math.floor(availableHeight / GRID_SIZE) * GRID_SIZE);
   };
   
   const boardSize = getBoardSize();
 
   return (
-    <div className="flex flex-col lg:flex-row items-center justify-center gap-8 p-4 animate-fade-in w-full">
-      <div className="relative">
-        <GameBoard
-          snake={snake}
-          food={food}
-          wrongLetters={wrongLetters}
-          obstacles={obstacles}
-          powerUps={powerUps}
-          isImmune={activePowerUps.ouzo > 0}
-          flash={flash}
-          boardSize={boardSize}
-        />
-        {isPaused && (
-          <div className="absolute inset-0 bg-black/70 flex flex-col items-center justify-center rounded-lg backdrop-blur-sm">
-            <Pause className="h-16 w-16 text-white" />
-            <span className="text-white text-2xl font-headline mt-2">Paused</span>
-            <Button variant="outline" size="sm" className="mt-4 bg-transparent text-white" onClick={onTogglePause}>
-              <Play className="mr-2 h-4 w-4" /> Resume
-            </Button>
-          </div>
-        )}
-      </div>
-
-      <div className="flex flex-col gap-6 w-full max-w-sm lg:w-80">
-        <Card>
-          <CardHeader className="py-3">
-            <CardTitle className="font-headline text-accent text-xl">Score</CardTitle>
-          </CardHeader>
-          <CardContent className="py-3">
-            <p className="text-5xl font-mono font-bold text-center text-foreground">{score}</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="py-3">
-            <CardTitle className="font-headline text-accent text-xl">Target</CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-3 py-3">
-            <p className="text-4xl font-headline tracking-widest text-center text-primary">{targetWord}</p>
-            <Progress value={progress} />
-            <div className="mt-1 h-10 border-2 border-dashed border-border rounded-lg flex items-center justify-center bg-background/50">
-              <p className="text-2xl font-headline tracking-widest text-center text-muted-foreground">{currentWord || '...'}</p>
+    <div className="flex flex-col items-center justify-center gap-4 p-2 animate-fade-in w-full">
+      <div className="flex flex-col lg:flex-row items-start justify-center gap-4 w-full">
+        {/* Game Board Side */}
+        <div className="relative mx-auto lg:mx-0">
+          <GameBoard
+            snake={snake}
+            food={food}
+            wrongLetters={wrongLetters}
+            obstacles={obstacles}
+            powerUps={powerUps}
+            isImmune={activePowerUps.ouzo > 0}
+            flash={flash}
+            boardSize={boardSize}
+          />
+          {isPaused && (
+            <div className="absolute inset-0 bg-black/70 flex flex-col items-center justify-center rounded-lg backdrop-blur-sm">
+              <Pause className="h-16 w-16 text-white" />
+              <span className="text-white text-2xl font-headline mt-2">Paused</span>
+              <Button variant="outline" size="sm" className="mt-4 bg-transparent text-white" onClick={onTogglePause}>
+                <Play className="mr-2 h-4 w-4" /> Resume
+              </Button>
             </div>
-          </CardContent>
-        </Card>
+          )}
+        </div>
 
-        <Card>
-          <CardHeader className="py-3">
-            <CardTitle className="font-headline text-accent text-xl">Power-ups</CardTitle>
-          </CardHeader>
-          <CardContent className="flex items-center justify-center gap-4 min-h-[44px] py-3">
-            <PowerUpIndicator icon={GlassWater} timeLeft={activePowerUps.ouzo} variant="default" name="Immunity" />
-            <PowerUpIndicator icon={Leaf} timeLeft={activePowerUps.olive} variant="secondary" name="Slowdown" />
-            {activePowerUps.ouzo <= 0 && activePowerUps.olive <= 0 && (
-              <p className="text-muted-foreground text-sm">None active</p>
-            )}
-          </CardContent>
-        </Card>
+        {/* Info Cards Side */}
+        <div className="flex flex-col gap-4 w-full lg:w-80 flex-shrink-0">
+          <Card>
+            <CardHeader className="py-2">
+              <CardTitle className="font-headline text-accent text-lg">Score</CardTitle>
+            </CardHeader>
+            <CardContent className="py-2">
+              <p className="text-4xl font-mono font-bold text-center text-foreground">{score}</p>
+            </CardContent>
+          </Card>
 
-        {isMobile && <TouchControls onDirectionChange={onDirectionChange} />}
+          <Card>
+            <CardHeader className="py-2">
+              <CardTitle className="font-headline text-accent text-lg">Target</CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-2 py-2">
+              <p className="text-3xl font-headline tracking-widest text-center text-primary">{targetWord}</p>
+              <Progress value={progress} />
+              <div className="mt-1 h-8 border-2 border-dashed border-border rounded-lg flex items-center justify-center bg-background/50">
+                <p className="text-xl font-headline tracking-widest text-center text-muted-foreground">{currentWord || '...'}</p>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="py-2">
+              <CardTitle className="font-headline text-accent text-lg">Power-ups</CardTitle>
+            </CardHeader>
+            <CardContent className="flex items-center justify-center gap-2 min-h-[38px] py-2">
+              <PowerUpIndicator icon={GlassWater} timeLeft={activePowerUps.ouzo} variant="default" name="Immunity" />
+              <PowerUpIndicator icon={Leaf} timeLeft={activePowerUps.olive} variant="secondary" name="Slowdown" />
+              {activePowerUps.ouzo <= 0 && activePowerUps.olive <= 0 && (
+                <p className="text-muted-foreground text-sm">None active</p>
+              )}
+            </CardContent>
+          </Card>
+        </div>
       </div>
+      
+      {/* Controls below */}
+      {isMobile && (
+        <div className="mt-4">
+          <TouchControls onDirectionChange={onDirectionChange} />
+        </div>
+      )}
     </div>
   );
 }
