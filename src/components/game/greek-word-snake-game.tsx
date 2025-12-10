@@ -29,6 +29,8 @@ export default function GreekWordSnakeGame() {
   const [powerUps, setPowerUps] = useState<PowerUp[]>([]);
   const [activePowerUps, setActivePowerUps] = useState({ ouzo: 0, olive: 0 });
   const [flash, setFlash] = useState<'success' | 'danger' | null>(null);
+  const touchStartRef = useRef<{ x: number, y: number } | null>(null);
+
 
   const { toast } = useToast();
 
@@ -264,6 +266,37 @@ export default function GreekWordSnakeGame() {
     directionRef.current = newDirection;
     setDirection(newDirection);
   };
+
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    const touch = e.touches[0];
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+  };
+
+  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (!touchStartRef.current) return;
+
+    const touch = e.touches[0];
+    const diffX = touch.clientX - touchStartRef.current.x;
+    const diffY = touch.clientY - touchStartRef.current.y;
+    const absDiffX = Math.abs(diffX);
+    const absDiffY = Math.abs(diffY);
+    
+    let newDirection: Direction | null = null;
+    if (absDiffX > 15 || absDiffY > 15) { // Threshold to prevent accidental swipes
+        if (absDiffX > absDiffY) {
+            newDirection = diffX > 0 ? 'RIGHT' : 'LEFT';
+        } else {
+            newDirection = diffY > 0 ? 'DOWN' : 'UP';
+        }
+        
+        if (newDirection) {
+            handleDirectionChange(newDirection);
+        }
+        
+        // Reset after a swipe is detected to allow for new swipes without lifting the finger
+        touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+    }
+  };
   
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
     let newDirection: Direction | null = null;
@@ -330,7 +363,8 @@ export default function GreekWordSnakeGame() {
         activePowerUps={activePowerUps}
         isPaused={gameState === 'PAUSED'}
         onTogglePause={onTogglePause}
-        onDirectionChange={handleDirectionChange}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
         flash={flash}
       />
       <GameOverDialog score={score} onRestart={onRestart} open={gameState === 'GAME_OVER'} />

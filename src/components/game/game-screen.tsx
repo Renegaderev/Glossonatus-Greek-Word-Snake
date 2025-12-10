@@ -4,15 +4,13 @@ import { GameBoard } from './game-board';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import type { Coordinates, Direction, PowerUp } from '@/lib/types';
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, GlassWater, Leaf, Pause, Play } from 'lucide-react';
+import { GlassWater, Leaf, Pause, Play } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useWindowSize } from 'react-use';
 import React from 'react';
 import { GRID_SIZE } from '@/lib/constants';
-import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
-
 
 interface GameScreenProps {
   score: number;
@@ -29,7 +27,8 @@ interface GameScreenProps {
   };
   isPaused: boolean;
   onTogglePause: () => void;
-  onDirectionChange: (direction: Direction) => void;
+  onTouchStart: (e: React.TouchEvent<HTMLDivElement>) => void;
+  onTouchMove: (e: React.TouchEvent<HTMLDivElement>) => void;
   flash: 'success' | 'danger' | null;
 }
 
@@ -41,25 +40,6 @@ const PowerUpIndicator = ({ icon: Icon, timeLeft, variant, name }: any) => {
       <span className="font-mono">{Math.ceil(timeLeft / 1000)}s</span>
     </Badge>
   );
-};
-
-const TouchControls = ({ onDirectionChange }: { onDirectionChange: (direction: Direction) => void }) => {
-    return (
-        <div className="grid grid-cols-3 grid-rows-3 gap-2 w-48 h-48 mx-auto">
-            <div className="col-start-2 row-start-1 flex justify-center items-center">
-                <Button size="icon" className="w-14 h-14" onMouseDown={() => onDirectionChange('UP')}><ArrowUp /></Button>
-            </div>
-            <div className="col-start-1 row-start-2 flex justify-center items-center">
-                <Button size="icon" className="w-14 h-14" onMouseDown={() => onDirectionChange('LEFT')}><ArrowLeft /></Button>
-            </div>
-            <div className="col-start-3 row-start-2 flex justify-center items-center">
-                <Button size="icon" className="w-14 h-14" onMouseDown={() => onDirectionChange('RIGHT')}><ArrowRight /></Button>
-            </div>
-            <div className="col-start-2 row-start-3 flex justify-center items-center">
-                <Button size="icon" className="w-14 h-14" onMouseDown={() => onDirectionChange('DOWN')}><ArrowDown /></Button>
-            </div>
-        </div>
-    );
 };
 
 export function GameScreen({
@@ -74,7 +54,8 @@ export function GameScreen({
   activePowerUps,
   isPaused,
   onTogglePause,
-  onDirectionChange,
+  onTouchStart,
+  onTouchMove,
   flash,
 }: GameScreenProps) {
   const progress = (currentWord.length / targetWord.length) * 100;
@@ -84,10 +65,8 @@ export function GameScreen({
   const getBoardSize = () => {
     if (typeof window === 'undefined') return 480; // Default for SSR
     if (isMobile) {
-      // Use about 60% of width for the board on mobile
-      return Math.floor((width * 0.55) / GRID_SIZE) * GRID_SIZE;
+      return Math.floor(width * 0.9 / GRID_SIZE) * GRID_SIZE;
     }
-    // For larger screens, base it on height
     const availableHeight = height * 0.7;
     return Math.min(600, Math.floor(availableHeight / GRID_SIZE) * GRID_SIZE);
   };
@@ -95,10 +74,14 @@ export function GameScreen({
   const boardSize = getBoardSize();
 
   return (
-    <div className="flex flex-col items-center justify-center gap-4 p-2 animate-fade-in w-full">
-      <div className="flex flex-col lg:flex-row items-start justify-center gap-4 w-full">
+    <div 
+      className="flex flex-col items-center justify-center gap-4 p-4 animate-fade-in w-full"
+      onTouchStart={onTouchStart}
+      onTouchMove={onTouchMove}
+    >
+      <div className="flex flex-col lg:flex-row items-center lg:items-start justify-center gap-4 w-full max-w-5xl">
         {/* Game Board Side */}
-        <div className="relative mx-auto lg:mx-0">
+        <div className="relative">
           <GameBoard
             snake={snake}
             food={food}
@@ -158,13 +141,6 @@ export function GameScreen({
           </Card>
         </div>
       </div>
-      
-      {/* Controls below */}
-      {isMobile && (
-        <div className="mt-4">
-          <TouchControls onDirectionChange={onDirectionChange} />
-        </div>
-      )}
     </div>
   );
 }
