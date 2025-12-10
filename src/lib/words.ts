@@ -30,3 +30,5 @@ export const GREEK_LETTER_FREQUENCIES: Record<string, number> = {
   'Ν': 6.5, 'Ξ': 0.1, 'Ο': 9.5, 'Π': 5.5, 'Ρ': 5.0, 'Σ': 7.0,
   'Τ': 9.0, 'Υ': 4.5, 'Φ': 0.9, 'Χ': 1.2, 'Ψ': 0.2, 'Ω': 1.0
 };
+
+export const ALL_GREEK_LETTERS = Object.keys(GREEK_LETTER_FREQUENCIES);

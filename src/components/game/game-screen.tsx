@@ -14,6 +14,7 @@ interface GameScreenProps {
   currentWord: string;
   snake: Coordinates[];
   food: { letter: string; position: Coordinates } | null;
+  wrongLetters: { letter: string; position: Coordinates }[];
   obstacles: Coordinates[];
   powerUps: PowerUp[];
   activePowerUps: {
@@ -41,6 +42,7 @@ export function GameScreen({
   currentWord,
   snake,
   food,
+  wrongLetters,
   obstacles,
   powerUps,
   activePowerUps,
@@ -56,6 +58,7 @@ export function GameScreen({
         <GameBoard
           snake={snake}
           food={food}
+          wrongLetters={wrongLetters}
           obstacles={obstacles}
           powerUps={powerUps}
           isImmune={activePowerUps.ouzo > 0}

@@ -9,6 +9,7 @@ import { GlassWater, Leaf, ScrollText } from 'lucide-react';
 interface GameBoardProps {
   snake: Coordinates[];
   food: { letter: string; position: Coordinates } | null;
+  wrongLetters: { letter: string; position: Coordinates }[];
   obstacles: Coordinates[];
   powerUps: PowerUp[];
   isImmune: boolean;
@@ -23,7 +24,7 @@ const PowerUpIcon = ({ type }: { type: PowerUp['type'] }) => {
   return null;
 };
 
-export function GameBoard({ snake, food, obstacles, powerUps, isImmune, flash }: GameBoardProps) {
+export function GameBoard({ snake, food, wrongLetters, obstacles, powerUps, isImmune, flash }: GameBoardProps) {
   const boardSize = GRID_SIZE * CELL_SIZE;
 
   return (
@@ -75,6 +76,22 @@ export function GameBoard({ snake, food, obstacles, powerUps, isImmune, flash }:
           {food.letter}
         </div>
       )}
+
+      {/* Wrong Letters */}
+      {wrongLetters.map((wrongLetter, index) => (
+        <div
+          key={index}
+          className="absolute flex items-center justify-center font-headline text-lg font-bold text-destructive-foreground bg-destructive rounded-full shadow-md"
+          style={{
+            width: CELL_SIZE,
+            height: CELL_SIZE,
+            left: wrongLetter.position.x * CELL_SIZE,
+            top: wrongLetter.position.y * CELL_SIZE,
+          }}
+        >
+          {wrongLetter.letter}
+        </div>
+      ))}
 
       {/* Obstacles */}
       {obstacles.map((obstacle, index) => (
