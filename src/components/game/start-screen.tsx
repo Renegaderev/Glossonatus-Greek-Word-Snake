@@ -2,14 +2,17 @@
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { useIsMobile } from "@/hooks/use-mobile";
 import type { Difficulty } from "@/lib/types";
-import { Key } from "lucide-react";
+import { Key, Move } from "lucide-react";
 
 interface StartScreenProps {
   onStart: (difficulty: Difficulty) => void;
 }
 
 export function StartScreen({ onStart }: StartScreenProps) {
+  const isMobile = useIsMobile();
+
   return (
     <Card className="w-full max-w-md animate-fade-in shadow-2xl">
       <CardHeader className="text-center pb-4">
@@ -25,12 +28,20 @@ export function StartScreen({ onStart }: StartScreenProps) {
         </div>
       </CardContent>
       <CardFooter className="flex flex-col gap-2 text-center text-muted-foreground text-sm pt-4">
-        <div className="flex items-center gap-2">
-            Use <span className="font-mono bg-muted p-1 rounded-md flex items-center gap-1"><Key size={12}/> Arrow Keys</span> to move.
-        </div>
-        <div className="flex items-center gap-2">
-            Press <span className="font-mono bg-muted p-1 rounded-md">P</span> to pause.
-        </div>
+        {isMobile ? (
+          <div className="flex items-center gap-2">
+            <span className="font-mono bg-muted p-1 rounded-md flex items-center gap-1"><Move size={12}/> Swipe on the board</span> to move.
+          </div>
+        ) : (
+          <>
+            <div className="flex items-center gap-2">
+                Use <span className="font-mono bg-muted p-1 rounded-md flex items-center gap-1"><Key size={12}/> Arrow Keys</span> to move.
+            </div>
+            <div className="flex items-center gap-2">
+                Press <span className="font-mono bg-muted p-1 rounded-md">P</span> to pause.
+            </div>
+          </>
+        )}
       </CardFooter>
     </Card>
   );
